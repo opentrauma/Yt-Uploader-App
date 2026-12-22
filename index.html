@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0e11">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>YT অটো আপলোডার</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;800;900&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--bg:#0e0e11;--card:#18181d;--line:#2a2a31;--txt:#f2f2f4;--mut:#9a9aa6;--red:#ff3b30;--grn:#2fd27a;--yel:#ffcc00;--blu:#4ea1ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;font-size:16px;line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:rgba(14,14,17,.95);backdrop-filter:blur(8px);padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+header .logo{width:30px;height:22px;background:var(--red);border-radius:7px;position:relative;flex:none}
+header .logo:after{content:"";position:absolute;left:12px;top:6px;border-left:9px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent}
+header h1{font-size:17px;margin:0;font-weight:800}
+main{padding:14px 14px 96px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 10px;font-weight:800}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+input[type=text],input[type=password],input[type=datetime-local],select,textarea{width:100%;background:#0f0f13;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blu);outline-offset:1px}
+button{font:inherit;border:0;border-radius:12px;padding:13px 16px;font-weight:700;font-size:16px;cursor:pointer;background:#2a2a33;color:var(--txt)}
+button.pri{background:var(--red);color:#fff;width:100%;font-size:18px;padding:16px}
+button.sec{background:#26324a;color:#cfe3ff}
+button.sm{padding:9px 12px;font-size:14px}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.drop{border:2px dashed #3a3a44;border-radius:16px;padding:26px 14px;text-align:center;color:var(--mut);display:block;cursor:pointer}
+.drop b{display:block;color:var(--txt);font-size:18px;margin-bottom:4px}
+.drop input{display:none}
+.hint{font-size:13px;color:var(--mut)}
+.cnt{float:right;font-size:12px;color:var(--mut)}
+.cnt.bad{color:var(--red)}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.steps li:last-child{border:0}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid #44444e;flex:none;display:grid;place-items:center;font-size:12px}
+li.run .dot{border-color:var(--blu);border-top-color:transparent;animation:spin .8s linear infinite}
+li.ok .dot{background:var(--grn);border-color:var(--grn);color:#002}
+li.ok .dot:after{content:"✓"}
+li.warn .dot{background:var(--yel);border-color:var(--yel);color:#220}
+li.warn .dot:after{content:"!"}
+li.err .dot{background:var(--red);border-color:var(--red);color:#fff}
+li.err .dot:after{content:"✕"}
+li.skip{opacity:.45}
+.steps small{display:block;color:var(--mut);font-size:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:8px;background:#26262e;border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),#ff7a59);transition:width .2s}
+#log{font-family:ui-monospace,monospace;font-size:12px;color:#b9b9c4;white-space:pre-wrap;max-height:200px;overflow:auto;background:#0b0b0e;border-radius:10px;padding:10px;margin-top:8px}
+#log .e{color:#ff8a80}#log .w{color:#ffd54f}#log .g{color:#81e6a8}
+canvas#thumb{width:100%;height:auto;border-radius:12px;display:block;background:#000}
+nav{position:fixed;bottom:0;left:0;right:0;background:#121216;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border-radius:0;padding:12px 4px;font-size:13px;color:var(--mut);font-weight:600}
+nav button.on{color:#fff}
+nav button span{display:block;font-size:20px;line-height:1.1}
+.tab{display:none}.tab.on{display:block}
+.msg{border-radius:12px;padding:12px 14px;font-size:14px;margin:10px 0}
+.msg.err{background:#3a1414;border:1px solid #6b2020;color:#ffd0cc}
+.msg.ok{background:#11301f;border:1px solid #1f5a39;color:#c9f5dc}
+.msg.info{background:#15233a;border:1px solid #24406b;color:#d4e6ff}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.sw span{font-size:15px}
+.sw input{width:22px;height:22px;flex:none}
+.guide ol{padding-left:20px}.guide li{margin-bottom:10px}
+.guide code{background:#0b0b0e;padding:2px 6px;border-radius:6px;word-break:break-all;font-size:13px}
+.hist a{color:var(--blu)}
+.hist div{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hidden{display:none!important}
+video#pv{width:100%;max-height:260px;border-radius:12px;background:#000;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><h1>YT অটো আপলোডার</h1></header>
+<main>
+
+<!-- ============ UPLOAD TAB ============ -->
+<section class="tab on" id="tab-up">
+  <div id="setupWarn" class="msg info hidden">প্রথমে <b>সেটিংস</b> ট্যাবে Gemini API Key আর Google Client ID বসাও। কীভাবে পাবে, <b>গাইড</b> ট্যাবে ধাপে ধাপে লেখা আছে।</div>
+
+  <div class="card">
+    <label class="drop" id="dropLbl">
+      <b>📹 ভিডিও বেছে নাও</b>
+      <span id="fileInfo">ফোনের গ্যালারি থেকে ভিডিও দাও</span>
+      <input type="file" id="file" accept="video/*">
+    </label>
+    <video id="pv" class="hidden" controls playsinline muted></video>
+    <label for="hintTxt">ভিডিওটা কী নিয়ে (ঐচ্ছিক, দিলে আরও ভালো টাইটেল হবে)</label>
+    <input type="text" id="hintTxt" placeholder="যেমন: গ্রামের রান্না, ইলিশ ভুনা">
+    <div class="sw"><span>সব নিজে থেকে করবে (রিভিউ ছাড়াই আপলোড)</span><input type="checkbox" id="fullAuto"></div>
+    <div style="margin-top:14px"><button class="pri" id="goBtn" disabled>▶ শুরু করো</button></div>
+  </div>
+
+  <div class="card hidden" id="progCard">
+    <h2>কাজের অবস্থা</h2>
+    <ul class="steps" id="steps"></ul>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="hint" id="barTxt"></div>
+    <div id="runMsg"></div>
+    <details style="margin-top:8px"><summary class="hint">বিস্তারিত লগ</summary><div id="log"></div></details>
+  </div>
+
+  <div class="card hidden" id="reviewCard">
+    <h2>রিভিউ করো (চাইলে বদলাও)</h2>
+    <canvas id="thumb" width="1280" height="720"></canvas>
+    <div class="row" style="margin-top:8px">
+      <button class="sm" id="frameBtn">🔄 অন্য ফ্রেম</button>
+      <button class="sm" id="styleBtn">🎨 অন্য স্টাইল</button>
+      <label class="sm" style="margin:0;padding:9px 12px;background:#2a2a33;border-radius:12px;color:var(--txt);font-weight:700;text-align:center;cursor:pointer">🖼 নিজের ছবি<input type="file" id="bgImg" accept="image/*" style="display:none"></label>
+    </div>
+    <label for="thText">থাম্বনেলের লেখা</label>
+    <div class="row"><input type="text" id="thText" style="flex:3 1 0"><button class="sm sec" id="thApply" style="flex:1 1 0">বসাও</button></div>
+
+    <label for="mTitle">টাইটেল <span class="cnt" id="cTitle"></span></label>
+    <input type="text" id="mTitle">
+    <label for="mDesc">ডেসক্রিপশন (হ্যাশট্যাগসহ) <span class="cnt" id="cDesc"></span></label>
+    <textarea id="mDesc" style="min-height:200px"></textarea>
+    <label for="mTags">ট্যাগ (কমা দিয়ে আলাদা) <span class="cnt" id="cTags"></span></label>
+    <textarea id="mTags" style="min-height:80px"></textarea>
+    <label for="mCaps">ক্যাপশন / সাবটাইটেল (SRT) <span class="cnt" id="cCaps"></span></label>
+    <textarea id="mCaps" style="min-height:160px;font-family:ui-monospace,monospace;font-size:13px"></textarea>
+    <div class="row" style="margin-top:8px">
+      <select id="mPrivacy"><option value="private">প্রাইভেট</option><option value="unlisted">আনলিস্টেড</option><option value="public">পাবলিক</option></select>
+    </div>
+    <div style="margin-top:14px"><button class="pri" id="upBtn">⬆ ইউটিউবে আপলোড করো</button></div>
+  </div>
+
+  <div class="card hidden" id="doneCard"></div>
+</section>
+
+<!-- ============ SETTINGS TAB ============ -->
+<section class="tab" id="tab-set">
+  <div class="card">
+    <h2>API সেটিংস</h2>
+    <label for="sKey">Gemini API Key</label>
+    <input type="password" id="sKey" autocomplete="off" placeholder="AIza...">
+    <label for="sCid">Google OAuth Client ID</label>
+    <input type="text" id="sCid" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com">
+    <label for="sModel">AI মডেল (খালি রাখলে নিজে সেরাটা বেছে নেবে)</label>
+    <input type="text" id="sModel" placeholder="অটো">
+    <div class="row" style="margin-top:12px"><button class="sec" id="testBtn">🔍 Key চেক করো</button></div>
+    <div id="testMsg"></div>
+  </div>
+  <div class="card">
+    <h2>চ্যানেল সেটিংস</h2>
+    <label for="sLang">টাইটেল/ডেসক্রিপশনের ভাষা</label>
+    <select id="sLang"><option value="bn">বাংলা</option><option value="en">English</option><option value="bn+en">বাংলা + English মিশ্র</option><option value="hi">हिन्दी</option></select>
+    <label for="sCapLang">ভিডিওতে কোন ভাষায় কথা বলা হয়েছে (ক্যাপশনের জন্য)</label>
+    <select id="sCapLang"><option value="bn">বাংলা</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="ar">العربية</option></select>
+    <label for="sNiche">চ্যানেলের ধরন / নির্দেশনা (AI এটা মেনে লিখবে)</label>
+    <textarea id="sNiche" style="min-height:80px" placeholder="যেমন: আমার চ্যানেল রান্নার। টাইটেল আবেগময় হবে, কিন্তু মিথ্যা ক্লিকবেইট নয়।"></textarea>
+    <label for="sFooter">প্রতিটা ডেসক্রিপশনের শেষে যা যোগ হবে (সোশ্যাল লিংক ইত্যাদি)</label>
+    <textarea id="sFooter" style="min-height:80px" placeholder="📌 Facebook: ...&#10;📩 যোগাযোগ: ..."></textarea>
+    <label for="sCat">ক্যাটাগরি</label>
+    <select id="sCat">
+      <option value="auto">AI নিজে বেছে নেবে</option>
+      <option value="22">People &amp; Blogs</option><option value="24">Entertainment</option><option value="26">Howto &amp; Style</option>
+      <option value="27">Education</option><option value="10">Music</option><option value="20">Gaming</option>
+      <option value="25">News &amp; Politics</option><option value="23">Comedy</option><option value="17">Sports</option>
+      <option value="19">Travel &amp; Events</option><option value="28">Science &amp; Technology</option><option value="1">Film &amp; Animation</option>
+      <option value="15">Pets &amp; Animals</option><option value="2">Autos &amp; Vehicles</option><option value="29">Nonprofits &amp; Activism</option>
+    </select>
+    <label for="sPrivacy">ডিফল্ট প্রাইভেসি</label>
+    <select id="sPrivacy"><option value="private">প্রাইভেট</option><option value="unlisted">আনলিস্টেড</option><option value="public">পাবলিক</option></select>
+    <label for="sSched">নির্দিষ্ট সময়ে পাবলিশ (ঐচ্ছিক, প্রতিবার খালি হয়ে যাবে)</label>
+    <input type="datetime-local" id="sSched">
+    <div class="sw"><span>ভিডিও শিশুদের জন্য বানানো (Made for kids)</span><input type="checkbox" id="sKids"></div>
+    <div class="sw"><span>সাবস্ক্রাইবারদের নোটিফিকেশন পাঠাবে</span><input type="checkbox" id="sNotify" checked></div>
+    <div class="sw"><span>ভিডিওতে AI দিয়ে বানানো বাস্তবসম্মত কনটেন্ট আছে</span><input type="checkbox" id="sSynth"></div>
+    <div class="sw"><span>ক্যাপশন বানাবে ও আপলোড করবে</span><input type="checkbox" id="sCaps" checked></div>
+    <div style="margin-top:14px"><button class="pri" id="saveBtn">💾 সেভ করো</button></div>
+    <div id="saveMsg"></div>
+  </div>
+</section>
+
+<!-- ============ HISTORY TAB ============ -->
+<section class="tab" id="tab-his">
+  <div class="card hist"><h2>আপলোডের ইতিহাস</h2><div id="histList" class="hint">এখনো কিছু আপলোড হয়নি।</div></div>
+</section>
+
+<!-- ============ GUIDE TAB ============ -->
+<section class="tab" id="tab-gd">
+  <div class="card guide">
+    <h2>একবারের সেটআপ (১৫–২০ মিনিট)</h2>
+    <p class="hint">এই পেজের ঠিকানা (Origin): <code id="originTxt"></code></p>
+    <h3>ক) Gemini API Key (ফ্রি)</h3>
+    <ol>
+      <li><b>aistudio.google.com/apikey</b> এ যাও, তোমার Gmail দিয়ে ঢোকো।</li>
+      <li><b>Create API key</b> চাপো, Key টা কপি করো।</li>
+      <li>সেটিংস ট্যাবে <b>Gemini API Key</b> ঘরে বসাও।</li>
+    </ol>
+    <h3>খ) YouTube-এর অনুমতি (Client ID)</h3>
+    <ol>
+      <li><b>console.cloud.google.com</b> এ যাও (ফোনে ব্রাউজারের মেনু থেকে "Desktop site" চালু করলে সুবিধা)। উপরে প্রজেক্ট মেনু → <b>New Project</b> → নাম দাও → Create।</li>
+      <li>সার্চ বারে <b>YouTube Data API v3</b> লিখে খোলো → <b>Enable</b>।</li>
+      <li>মেনু → <b>APIs &amp; Services → OAuth consent screen</b> (বা Google Auth Platform) → <b>Get started</b>। অ্যাপের নাম দাও, নিজের ইমেইল দাও, Audience: <b>External</b> → Create।</li>
+      <li><b>Audience</b> অংশে <b>Test users → Add users</b> এ তোমার ইউটিউব চ্যানেলের Gmail যোগ করো।</li>
+      <li><b>Clients → Create client</b> → Application type: <b>Web application</b>।</li>
+      <li><b>Authorized JavaScript origins</b> এ উপরের Origin টা হুবহু বসাও (শেষে / ছাড়া) → Create।</li>
+      <li>যে <b>Client ID</b> দেখাবে (…apps.googleusercontent.com) কপি করে সেটিংসে বসাও → সেভ।</li>
+    </ol>
+    <h3>গ) চ্যানেল ভেরিফাই (থাম্বনেলের জন্য জরুরি)</h3>
+    <ol><li><b>youtube.com/verify</b> এ গিয়ে ফোন নম্বর দিয়ে চ্যানেল ভেরিফাই করো। না করলে কাস্টম থাম্বনেল বসবে না।</li></ol>
+    <h3>জরুরি কথা</h3>
+    <ol>
+      <li>Google-এর নিয়মে, নতুন (অডিট না হওয়া) API প্রজেক্ট দিয়ে আপলোড করা ভিডিও <b>প্রাইভেট</b> থাকে। আপলোডের পর YouTube Studio অ্যাপে গিয়ে এক ট্যাপে Public করে দিও। চাইলে Google-এর "YouTube API Services Audit" ফর্ম পূরণ করে এই সীমা তুলে নেওয়া যায়।</li>
+      <li>সাইন ইনের সময় "Google hasn't verified this app" দেখালে <b>Continue</b> চাপো — অ্যাপটা তোমার নিজের, তাই নিরাপদ।</li>
+      <li>দিনে প্রায় ২০টার মতো ভিডিও (ক্যাপশনসহ) আপলোড করা যাবে — Google-এর ফ্রি কোটা অনুযায়ী।</li>
+      <li>তোমার Key শুধু এই ফোনের ব্রাউজারে সেভ থাকে, কোথাও পাঠানো হয় না (শুধু Google-এর কাছে যায়)।</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-tab="up"><span>⬆</span>আপলোড</button>
+  <button data-tab="his"><span>🕘</span>ইতিহাস</button>
+  <button data-tab="set"><span>⚙</span>সেটিংস</button>
+  <button data-tab="gd"><span>📖</span>গাইড</button>
+</nav>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const GEM = "https://generativelanguage.googleapis.com";
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function log(m, t){
+  const el = $("#log"); if(!el) return;
+  const d = document.createElement("div"); if(t) d.className = t;
+  d.textContent = new Date().toLocaleTimeString() + "  " + m; el.appendChild(d); el.scrollTop = el.scrollHeight;
+  try{ console.log("[app]", m); }catch(e){}
+}
+const enc = new TextEncoder();
+const byteLen = s => enc.encode(s).length;
+const chars = s => Array.from(s);
+function fmtSize(b){ return b > 1073741824 ? (b/1073741824).toFixed(2)+" GB" : (b/1048576).toFixed(1)+" MB"; }
+function fmtDur(s){ s = Math.round(s||0); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h? h+":"+String(m).padStart(2,"0") : m) + ":" + String(x).padStart(2,"0"); }
+
+class AppError extends Error{ constructor(msg, extra){ super(msg); Object.assign(this, extra||{}); } }
+
+window.addEventListener("error", e => log("JS error: " + (e.message||e), "e"));
+window.addEventListener("unhandledrejection", e => log("Promise error: " + ((e.reason && e.reason.message) || e.reason), "e"));
+
+/* ================= settings ================= */
+const DEF = {key:"", cid:"", model:"", lang:"bn", capLang:"bn", niche:"", footer:"", cat:"auto", privacy:"private", kids:false, notify:true, synth:false, caps:true};
+let S = Object.assign({}, DEF, LS.get("yt_auto_settings", {}));
+const MAP = {key:"sKey", cid:"sCid", model:"sModel", lang:"sLang", capLang:"sCapLang", niche:"sNiche", footer:"sFooter", cat:"sCat", privacy:"sPrivacy", kids:"sKids", notify:"sNotify", synth:"sSynth", caps:"sCaps"};
+function fillSettings(){ for(const k in MAP){ const el = document.getElementById(MAP[k]); if(el.type === "checkbox") el.checked = !!S[k]; else el.value = S[k]; } }
+function readSettings(){
+  for(const k in MAP){ const el = document.getElementById(MAP[k]); S[k] = el.type === "checkbox" ? el.checked : el.value.trim(); }
+  S.key = S.key.replace(/\s+/g, ""); S.cid = S.cid.replace(/\s+/g, "");
+}
+function settingsOk(){ return S.key.length > 20 && /\.apps\.googleusercontent\.com$/.test(S.cid); }
+function refreshWarn(){ $("#setupWarn").classList.toggle("hidden", settingsOk()); updateGo(); }
+
+/* ================= tabs ================= */
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
+  if(b.dataset.tab === "his") renderHist();
+  window.scrollTo(0, 0);
+}));
+
+/* ================= network ================= */
+function apiErr(status, body){
+  let msg = "", reason = "";
+  try{ const j = typeof body === "string" ? JSON.parse(body) : body; msg = (j.error && j.error.message) || ""; reason = (j.error && ((j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || j.error.status)) || ""; }
+  catch(e){ msg = String(body||"").slice(0, 300); }
+  return new AppError(msg || ("HTTP " + status), {status, reason, apiMessage: msg});
+}
+async function fetchJSON(url, opts, retries){
+  retries = retries === undefined ? 4 : retries;
+  for(let i = 0; ; i++){
+    let r;
+    try{ r = await fetch(url, opts); }
+    catch(e){
+      if(i < retries){ log("নেটওয়ার্ক সমস্যা, আবার চেষ্টা... (" + (i+1) + ")", "w"); await sleep(1500 * Math.pow(2, i)); continue; }
+      throw new AppError("ইন্টারনেট সংযোগ নেই বা সার্ভারে পৌঁছানো যাচ্ছে না।", {network:true});
+    }
+    const txt = await r.text();
+    if(r.ok){ try{ return {json: txt ? JSON.parse(txt) : {}, res: r}; }catch(e){ return {json: {}, text: txt, res: r}; } }
+    if((r.status === 429 || r.status >= 500) && i < retries){
+      const wait = r.status === 429 ? 8000 * (i+1) : 2000 * Math.pow(2, i);
+      log("সার্ভার ব্যস্ত (" + r.status + "), " + Math.round(wait/1000) + " সেকেন্ড পর আবার চেষ্টা", "w");
+      await sleep(wait); continue;
+    }
+    throw apiErr(r.status, txt);
+  }
+}
+function xhr(method, url, headers, body, onProg){
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open(method, url, true);
+    for(const h in headers) x.setRequestHeader(h, headers[h]);
+    if(onProg && x.upload) x.upload.onprogress = e => { if(e.lengthComputable) onProg(e.loaded, e.total); };
+    x.onload = () => resolve(x);
+    x.onerror = () => reject(new AppError("network", {network:true}));
+    x.ontimeout = () => reject(new AppError("timeout", {network:true}));
+    x.send(body === undefined ? null : body);
+  });
+}
+
+/* ================= Gemini ================= */
+let MODEL = "";
+async function pickModel(force){
+  if(S.model){ MODEL = S.model.replace(/^models\//, ""); return MODEL; }
+  if(MODEL && !force) return MODEL;
+  const {json} = await fetchJSON(GEM + "/v1beta/models?pageSize=1000&key=" + encodeURIComponent(S.key), {}, 2);
+  const list = (json.models || []).filter(m => (m.supportedGenerationMethods||[]).includes("generateContent")).map(m => m.name.replace(/^models\//, ""));
+  const ver = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+  const bad = /(tts|live|image|embed|audio|robotics|transcribe|omni|computer|thinking|exp|learnlm|nano|aqa|gemma)/i;
+  const stable = list.filter(n => /^gemini-\d+(\.\d+)?-flash$/.test(n)).sort((a,b) => ver(b) - ver(a));
+  const anyFlash = list.filter(n => /flash/.test(n) && !/lite/.test(n) && !bad.test(n)).sort((a,b) => ver(b) - ver(a));
+  const anyGem = list.filter(n => /^gemini/.test(n) && !bad.test(n)).sort((a,b) => ver(b) - ver(a));
+  MODEL = stable[0] || anyFlash[0] || anyGem[0] || "";
+  if(!MODEL) throw new AppError("তোমার API Key দিয়ে কোনো Gemini মডেল পাওয়া যাচ্ছে না।");
+  log("AI মডেল: " + MODEL, "g");
+  return MODEL;
+}
+function guessMime(f){
+  const t = (f.type || "").toLowerCase();
+  if(t.startsWith("video/")) return t === "video/quicktime" ? "video/quicktime" : t;
+  const ext = (f.name.split(".").pop() || "").toLowerCase();
+  return ({mp4:"video/mp4", m4v:"video/mp4", mov:"video/quicktime", webm:"video/webm", mkv:"video/x-matroska", avi:"video/avi", "3gp":"video/3gpp", mpeg:"video/mpeg", mpg:"video/mpeg", wmv:"video/wmv", flv:"video/x-flv"})[ext] || "video/mp4";
+}
+async function gemUpload(file, mime, onProg){
+  const start = await fetch(GEM + "/upload/v1beta/files?key=" + encodeURIComponent(S.key), {
+    method: "POST",
+    headers: {"X-Goog-Upload-Protocol":"resumable", "X-Goog-Upload-Command":"start", "X-Goog-Upload-Header-Content-Length": String(file.size), "X-Goog-Upload-Header-Content-Type": mime, "Content-Type":"application/json"},
+    body: JSON.stringify({file:{display_name: "yt_" + Date.now()}})
+  });
+  if(!start.ok) throw apiErr(start.status, await start.text());
+  const url = start.headers.get("x-goog-upload-url");
+  if(!url) throw new AppError("Gemini আপলোড লিংক পাওয়া যায়নি (ব্রাউজার ব্লক করেছে)", {cors:true});
+  let last;
+  for(let i = 0; i < 3; i++){
+    try{
+      const x = await xhr("POST", url, {"X-Goog-Upload-Offset":"0", "X-Goog-Upload-Command":"upload, finalize"}, file, onProg);
+      if(x.status >= 200 && x.status < 300){ const j = JSON.parse(x.responseText); return j.file || j; }
+      last = apiErr(x.status, x.responseText);
+      if(x.status < 500) break;
+    }catch(e){ last = e; }
+    await sleep(3000 * (i+1));
+  }
+  throw last || new AppError("Gemini আপলোড ব্যর্থ");
+}
+async function gemWaitActive(f){
+  let cur = f;
+  for(let i = 0; i < 180; i++){
+    if(cur.state === "ACTIVE") return cur;
+    if(cur.state === "FAILED") throw new AppError("Gemini ভিডিওটা প্রসেস করতে পারেনি (ফরম্যাট সমস্যা হতে পারে)।");
+    await sleep(i < 10 ? 3000 : 5000);
+    const {json} = await fetchJSON(GEM + "/v1beta/" + cur.name + "?key=" + encodeURIComponent(S.key), {}, 3);
+    cur = json;
+  }
+  throw new AppError("Gemini প্রসেসিং অনেক সময় নিচ্ছে, পরে আবার চেষ্টা করো।");
+}
+async function gemGen(parts, opt){
+  opt = opt || {};
+  const body = {contents:[{role:"user", parts}], generationConfig:{temperature: opt.temp === undefined ? 0.7 : opt.temp, maxOutputTokens: opt.max || 8192}};
+  if(opt.json){ body.generationConfig.responseMimeType = "application/json"; if(opt.schema) body.generationConfig.responseSchema = opt.schema; }
+  const url = GEM + "/v1beta/models/" + MODEL + ":generateContent?key=" + encodeURIComponent(S.key);
+  let json;
+  try{ ({json} = await fetchJSON(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})); }
+  catch(e){
+    if(e.status === 400 && opt.schema && /schema|field|Unknown name/i.test(e.apiMessage||"")){
+      log("স্কিমা ছাড়া আবার চেষ্টা", "w"); delete body.generationConfig.responseSchema;
+      ({json} = await fetchJSON(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)}));
+    } else if(e.status === 404 && !S.model){ MODEL = ""; await pickModel(true); return gemGen(parts, opt); }
+    else throw e;
+  }
+  const c = (json.candidates || [])[0];
+  if(!c){ const br = json.promptFeedback && json.promptFeedback.blockReason; throw new AppError("AI উত্তর দেয়নি" + (br ? " (" + br + ")" : "")); }
+  const text = ((c.content && c.content.parts) || []).filter(p => typeof p.text === "string" && !p.thought).map(p => p.text).join("");
+  if(!text.trim()) throw new AppError("AI খালি উত্তর দিয়েছে (" + (c.finishReason || "?") + ")");
+  return {text, finish: c.finishReason};
+}
+function parseJSONLoose(t){
+  t = t.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  try{ return JSON.parse(t); }catch(e){}
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if(a >= 0 && b > a){ try{ return JSON.parse(t.slice(a, b+1)); }catch(e){} }
+  throw new AppError("AI-এর উত্তর বোঝা যায়নি, আবার চেষ্টা করো।");
+}
+
+/* ================= SRT ================= */
+function toSec(ts){
+  const m = String(ts).trim().replace(",", ".").match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:\.(\d{1,3}))?$/);
+  if(!m) return NaN;
+  return (+(m[1]||0))*3600 + (+m[2])*60 + (+m[3]) + (m[4] ? +(m[4].padEnd(3,"0"))/1000 : 0);
+}
+function toTs(s){
+  s = Math.max(0, s); const ms = Math.round(s*1000);
+  const h = Math.floor(ms/3600000), m = Math.floor(ms%3600000/60000), x = Math.floor(ms%60000/1000), r = ms%1000;
+  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")+","+String(r).padStart(3,"0");
+}
+function parseSRT(txt){
+  txt = String(txt||"").replace(/\r/g, "").replace(/^```[a-z]*\n?/i, "").replace(/```\s*$/, "");
+  const re = /((?:\d+:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)\s*-->\s*((?:\d+:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)[^\n]*\n([\s\S]*?)(?=\n\s*\n|\n\s*\d+\s*\n(?:\d+:)?\d{1,2}:\d{1,2}|$)/g;
+  const out = []; let m;
+  while((m = re.exec(txt))){
+    const s = toSec(m[1]), e = toSec(m[2]);
+    const text = m[3].split("\n").map(l => l.trim()).filter(l => l && !/^\d+$/.test(l)).join("\n").replace(/[<>]/g, "");
+    if(!isNaN(s) && !isNaN(e) && text) out.push({s, e, text});
+  }
+  return out;
+}
+function cleanCues(cues, dur){
+  cues = cues.filter(c => c.text).sort((a,b) => a.s - b.s);
+  const out = [];
+  for(let i = 0; i < cues.length; i++){
+    const c = {s: cues[i].s, e: cues[i].e, text: cues[i].text};
+    if(dur && c.s >= dur) continue;
+    if(c.e <= c.s) c.e = c.s + Math.min(4, Math.max(1, c.text.length / 15));
+    if(dur && c.e > dur) c.e = dur;
+    const next = cues[i+1];
+    if(next && c.e > next.s && next.s > c.s) c.e = next.s;
+    if(c.e - c.s < 0.3) c.e = c.s + 0.3;
+    const prev = out[out.length-1];
+    if(prev && c.s < prev.e) c.s = prev.e;
+    if(c.e <= c.s) c.e = c.s + 0.3;
+    out.push(c);
+  }
+  return out;
+}
+function buildSRT(cues){ return cues.map((c,i) => (i+1) + "\n" + toTs(c.s) + " --> " + toTs(c.e) + "\n" + c.text).join("\n\n") + (cues.length ? "\n" : ""); }
+
+/* ================= metadata validation ================= */
+function cleanTitle(t, fallback){
+  t = String(t||"").replace(/[<>]/g, "").replace(/\s+/g, " ").trim().replace(/^["'“”]+|["'“”]+$/g, "");
+  if(!t) t = fallback || "নতুন ভিডিও";
+  const a = chars(t); if(a.length > 100) t = a.slice(0, 99).join("").trim() + "…";
+  return t;
+}
+function cleanHashtag(h){ h = String(h||"").replace(/^#+/, "").replace(/[^\p{L}\p{M}\p{N}_]/gu, ""); return h ? "#" + h : ""; }
+function cleanTags(arr){
+  const seen = new Set(), out = []; let total = 0;
+  for(let t of arr){
+    t = String(t||"").replace(/[<>,"#]/g, " ").replace(/\s+/g, " ").trim();
+    if(!t || chars(t).length > 60) continue;
+    const k = t.toLowerCase(); if(seen.has(k)) continue;
+    const cost = chars(t).length + (t.includes(" ") ? 2 : 0) + (out.length ? 1 : 0);
+    if(total + cost > 480 || out.length >= 30) continue;
+    seen.add(k); out.push(t); total += cost;
+  }
+  return out;
+}
+function tagsCost(tags){ return tags.reduce((s,t,i) => s + chars(t).length + (t.includes(" ") ? 2 : 0) + (i ? 1 : 0), 0); }
+function trimBytes(s, max){
+  if(byteLen(s) <= max) return s;
+  let a = chars(s), lo = 0, hi = a.length;
+  while(lo < hi){ const mid = (lo + hi + 1) >> 1; if(byteLen(a.slice(0, mid).join("")) <= max) lo = mid; else hi = mid - 1; }
+  let cut = a.slice(0, lo).join(""); const nl = cut.lastIndexOf("\n");
+  if(nl > cut.length * 0.7) cut = cut.slice(0, nl);
+  return cut.trimEnd();
+}
+function cleanDesc(body, hashtags, footer){
+  body = String(body||"").replace(/[<>]/g, "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  footer = String(footer||"").replace(/[<>]/g, "").trim();
+  const tagLine = hashtags.join(" ");
+  const tail = (footer ? "\n\n" + footer : "") + (tagLine ? "\n\n" + tagLine : "");
+  const room = 4990 - byteLen(tail);
+  return (trimBytes(body, Math.max(200, room)) + tail).trim();
+}
+
+/* ================= video frames ================= */
+let VID = {file:null, url:"", dur:0, w:0, h:0, frames:[]};
+function loadMeta(url){
+  return new Promise(res => {
+    const v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous"; v.src = url;
+    const done = ok => { clearTimeout(to); res(ok ? v : null); };
+    const to = setTimeout(() => done(v.videoWidth > 0), 15000);
+    v.onloadeddata = () => done(true);
+    v.onerror = () => done(false);
+    try{ v.load(); }catch(e){}
+  });
+}
+function seekTo(v, t){
+  return new Promise(res => {
+    const to = setTimeout(() => { v.onseeked = null; res(false); }, 8000);
+    v.onseeked = () => { clearTimeout(to); v.onseeked = null; setTimeout(() => res(true), 60); };
+    try{ v.currentTime = t; }catch(e){ clearTimeout(to); res(false); }
+  });
+}
+function frameScore(cv){
+  const s = document.createElement("canvas"); s.width = 32; s.height = 18;
+  const x = s.getContext("2d"); x.drawImage(cv, 0, 0, 32, 18);
+  const d = x.getImageData(0, 0, 32, 18).data; let sum = 0, sq = 0, n = d.length/4;
+  for(let i = 0; i < d.length; i += 4){ const l = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]; sum += l; sq += l*l; }
+  const mean = sum/n, sd = Math.sqrt(Math.max(0, sq/n - mean*mean));
+  return {mean, sd};
+}
+async function grabFrames(v, n){
+  const dur = v.duration && isFinite(v.duration) ? v.duration : 0;
+  const times = [];
+  if(dur > 0){ for(let i = 0; i < n; i++) times.push(Math.min(dur - 0.1, Math.max(0.1, dur * (0.08 + 0.84 * i / Math.max(1, n-1))))); }
+  else times.push(0.1);
+  const out = [];
+  for(const t of times){
+    if(!(await seekTo(v, t))) continue;
+    const w = v.videoWidth, h = v.videoHeight; if(!w || !h) continue;
+    const sc = Math.min(1, 1280 / Math.max(w, h));
+    const c = document.createElement("canvas"); c.width = Math.round(w*sc); c.height = Math.round(h*sc);
+    try{ c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); }catch(e){ continue; }
+    const st = frameScore(c);
+    if(st.mean < 12 || st.mean > 245 || st.sd < 6) { log("ফাঁকা/কালো ফ্রেম বাদ @" + fmtDur(t)); continue; }
+    out.push({t, canvas: c});
+  }
+  return out;
+}
+function smallJpegB64(c){
+  const s = document.createElement("canvas"); const sc = Math.min(1, 512 / Math.max(c.width, c.height));
+  s.width = Math.round(c.width*sc); s.height = Math.round(c.height*sc); s.getContext("2d").drawImage(c, 0, 0, s.width, s.height);
+  return s.toDataURL("image/jpeg", 0.75).split(",")[1];
+}
+
+/* ================= audio fallback ================= */
+function blobToB64(b){ return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(r.error); r.readAsDataURL(b); }); }
+function wavBlob(f32, rate){
+  const buf = new ArrayBuffer(44 + f32.length*2), dv = new DataView(buf);
+  const w = (o, s) => { for(let i = 0; i < s.length; i++) dv.setUint8(o+i, s.charCodeAt(i)); };
+  w(0,"RIFF"); dv.setUint32(4, 36 + f32.length*2, true); w(8,"WAVE"); w(12,"fmt "); dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true);
+  dv.setUint32(24,rate,true); dv.setUint32(28,rate*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true); w(36,"data"); dv.setUint32(40,f32.length*2,true);
+  for(let i = 0, o = 44; i < f32.length; i++, o += 2){ const s = Math.max(-1, Math.min(1, f32[i])); dv.setInt16(o, s < 0 ? s*0x8000 : s*0x7fff, true); }
+  return new Blob([buf], {type:"audio/wav"});
+}
+async function decodeAudio16k(file){
+  if(file.size > 400*1048576) throw new AppError("ফাইল অনেক বড়, বিকল্প পদ্ধতিতে অডিও বের করা গেল না।");
+  const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+  let ab;
+  try{ ab = await ac.decodeAudioData(await file.arrayBuffer()); } finally { try{ ac.close(); }catch(e){} }
+  const len = Math.ceil(ab.duration * 16000);
+  const oc = new OfflineAudioContext(1, Math.max(1, len), 16000);
+  const src = oc.createBufferSource(); src.buffer = ab; src.connect(oc.destination); src.start();
+  const r = await oc.startRendering();
+  return r.getChannelData(0);
+}
+
+/* ================= thumbnail ================= */
+const TH = {frameIdx:0, style:0, text:"", hl:"", custom:null};
+const STYLES = 4;
+function wrapLines(ctx, words, maxW){
+  const lines = []; let cur = "";
+  for(const w of words){ const t = cur ? cur + " " + w : w; if(ctx.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; } }
+  if(cur) lines.push(cur); return lines;
+}
+function drawCover(ctx, img, x, y, w, h){
+  const iw = img.width || img.naturalWidth, ih = img.height || img.naturalHeight;
+  const sc = Math.max(w/iw, h/ih), dw = iw*sc, dh = ih*sc;
+  ctx.drawImage(img, x + (w-dw)/2, y + (h-dh)/2, dw, dh);
+}
+function drawThumb(){
+  const c = $("#thumb"), ctx = c.getContext("2d"), W = 1280, H = 720;
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  const src = TH.custom || (VID.frames[TH.frameIdx] && VID.frames[TH.frameIdx].canvas);
+  if(src){
+    const iw = src.width || src.naturalWidth, ih = src.height || src.naturalHeight;
+    if(ih > iw * 1.05){
+      ctx.filter = "blur(28px) brightness(.55)"; drawCover(ctx, src, -40, -40, W+80, H+80); ctx.filter = "none";
+      const dh = H, dw = iw * dh / ih; const x = TH.style % 2 ? 60 : W - dw - 60;
+      ctx.drawImage(src, x, 0, dw, dh);
+    } else drawCover(ctx, src, 0, 0, W, H);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#c31432"); g.addColorStop(1, "#240b36"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  const st = TH.style % STYLES;
+  const isVert = src && (src.height||src.naturalHeight) > (src.width||src.naturalWidth) * 1.05;
+  const textLeft = isVert ? (TH.style % 2 ? 640 : 60) : 60;
+  const maxW = isVert ? 580 : (st === 2 ? 1160 : 780);
+  // overlay
+  if(st === 0 || st === 1){
+    const g = ctx.createLinearGradient(0, 0, W*0.75, 0);
+    g.addColorStop(0, "rgba(0,0,0,.82)"); g.addColorStop(.6, "rgba(0,0,0,.45)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  } else if(st === 2){
+    const g = ctx.createLinearGradient(0, H*0.45, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.88)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  } else { ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(0, 0, W, H); }
+  // text
+  const text = (TH.text || "").trim();
+  if(text){
+    const words = text.split(/\s+/);
+    const fam = '"Noto Sans Bengali","Hind Siliguri","Noto Sans",system-ui,sans-serif';
+    let size = 150, lines;
+    for(; size >= 56; size -= 6){
+      ctx.font = "900 " + size + "px " + fam; lines = wrapLines(ctx, words, maxW);
+      if(lines.length <= 3 && lines.every(l => ctx.measureText(l).width <= maxW) && lines.length * size * 1.18 <= H*0.8) break;
+    }
+    ctx.font = "900 " + size + "px " + fam; lines = wrapLines(ctx, words, maxW);
+    const lh = size * 1.2, total = lines.length * lh;
+    let y = st === 2 ? H - 50 - total + size*0.95 : (H - total)/2 + size*0.9;
+    const hl = (TH.hl || "").trim();
+    ctx.lineJoin = "round"; ctx.textBaseline = "alphabetic";
+    lines.forEach((line, i) => {
+      let x = st === 2 ? (W - ctx.measureText(line).width)/2 : textLeft;
+      const isHL = hl ? line.includes(hl) : i === lines.length - 1 && lines.length > 1;
+      if(st === 3){
+        const w = ctx.measureText(line).width;
+        ctx.fillStyle = isHL ? "#ffcc00" : "#e62117"; ctx.fillRect(x - 20, y - size*0.95, w + 40, size*1.18);
+        ctx.fillStyle = isHL ? "#111" : "#fff"; ctx.fillText(line, x, y);
+      } else {
+        ctx.lineWidth = Math.max(8, size * 0.12); ctx.strokeStyle = "#000"; ctx.strokeText(line, x, y);
+        ctx.fillStyle = isHL ? (st === 1 ? "#00e5ff" : "#ffd400") : "#ffffff"; ctx.fillText(line, x, y);
+      }
+      y += lh;
+    });
+  }
+  // accent bar
+  if(st === 0 || st === 1){ ctx.fillStyle = st === 0 ? "#ff1f1f" : "#00e5ff"; ctx.fillRect(0, H - 16, W, 16); }
+  ctx.restore();
+}
+function thumbBlob(){
+  const c = $("#thumb");
+  return new Promise(async res => {
+    for(const q of [0.92, 0.85, 0.75, 0.6, 0.45]){
+      const b = await new Promise(r => c.toBlob(r, "image/jpeg", q));
+      if(b && b.size < 1.9*1048576) return res(b);
+    }
+    res(null);
+  });
+}
+async function ensureFont(){
+  try{ await Promise.race([Promise.all([document.fonts.load('900 80px "Noto Sans Bengali"', "অআক"), document.fonts.load('900 80px "Noto Sans Bengali"', "Aa")]), sleep(4000)]); }catch(e){}
+}
+
+/* ================= YouTube ================= */
+let TOKEN = {v:"", exp:0}, tokenClient = null;
+const SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl";
+function gisReady(){ return !!(window.google && google.accounts && google.accounts.oauth2); }
+async function waitGis(){ for(let i = 0; i < 50 && !gisReady(); i++) await sleep(200); if(!gisReady()) throw new AppError("Google সাইন-ইন লোড হয়নি। ইন্টারনেট চেক করে পেজ রিলোড করো।"); }
+function getToken(){
+  return new Promise((resolve, reject) => {
+    if(TOKEN.v && Date.now() < TOKEN.exp - 120000) return resolve(TOKEN.v);
+    if(!gisReady()) return reject(new AppError("Google সাইন-ইন লোড হয়নি। পেজ রিলোড করো।"));
+    try{
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: S.cid, scope: SCOPES,
+        callback: r => {
+          if(r && r.access_token){
+            if(google.accounts.oauth2.hasGrantedAllScopes && !google.accounts.oauth2.hasGrantedAllScopes(r, "https://www.googleapis.com/auth/youtube.upload"))
+              return reject(new AppError("ইউটিউবে আপলোডের অনুমতি দেওয়া হয়নি। আবার চেষ্টা করে সব বক্সে টিক দাও।"));
+            TOKEN = {v: r.access_token, exp: Date.now() + (+r.expires_in || 3600)*1000}; resolve(TOKEN.v);
+          } else reject(new AppError("সাইন-ইন হয়নি: " + ((r && (r.error_description || r.error)) || "অজানা")));
+        },
+        error_callback: e => reject(new AppError(e && e.type === "popup_closed" ? "সাইন-ইন উইন্ডো বন্ধ করা হয়েছে।" : e && e.type === "popup_failed_to_open" ? "পপআপ খোলা যায়নি — ব্রাউজারে পপআপ allow করো।" : "সাইন-ইন ব্যর্থ: " + ((e && (e.message || e.type)) || "")))
+      });
+      tokenClient.requestAccessToken({prompt: TOKEN.v ? "" : "consent"});
+    }catch(e){ reject(new AppError("সাইন-ইন শুরু করা যায়নি: " + e.message)); }
+  });
+}
+function ytErrText(e){
+  const r = (e.reason || "") + " " + (e.apiMessage || "");
+  if(/quotaExceeded|dailyLimit/i.test(r)) return "আজকের YouTube API কোটা শেষ। কাল (বাংলাদেশ সময় দুপুর ১টা/২টার পর) আবার চেষ্টা করো।";
+  if(/uploadLimitExceeded/i.test(r)) return "তোমার চ্যানেলের আজকের আপলোড সীমা শেষ।";
+  if(/youtubeSignupRequired|channelNotFound/i.test(r)) return "এই Google অ্যাকাউন্টে কোনো ইউটিউব চ্যানেল নেই। আগে চ্যানেল খোলো।";
+  if(/accessNotConfigured|has not been used|disabled/i.test(r)) return "Google Cloud-এ YouTube Data API v3 চালু (Enable) করা হয়নি।";
+  if(/invalidTitle/i.test(r)) return "টাইটেলে সমস্যা আছে, বদলে আবার দাও।";
+  if(/invalidDescription/i.test(r)) return "ডেসক্রিপশনে সমস্যা আছে, ছোট করে আবার দাও।";
+  if(/invalidTags/i.test(r)) return "ট্যাগে সমস্যা আছে, কিছু ট্যাগ কমিয়ে দাও।";
+  if(/invalidPublishAt/i.test(r)) return "পাবলিশের সময়টা ভবিষ্যতের হতে হবে।";
+  if(e.status === 401) return "সাইন-ইনের মেয়াদ শেষ, আবার সাইন-ইন করো।";
+  if(e.network) return "ইন্টারনেট সংযোগে সমস্যা।";
+  return (e.apiMessage || e.message || "অজানা সমস্যা");
+}
+async function ytInit(tok, meta, file, mime){
+  const q = "uploadType=resumable&part=snippet,status&notifySubscribers=" + (S.notify ? "true" : "false");
+  const {res} = await fetchJSON("https://www.googleapis.com/upload/youtube/v3/videos?" + q, {
+    method:"POST",
+    headers:{"Authorization":"Bearer " + tok, "Content-Type":"application/json; charset=UTF-8", "X-Upload-Content-Length": String(file.size), "X-Upload-Content-Type": mime},
+    body: JSON.stringify(meta)
+  }, 2);
+  const loc = res.headers.get("location");
+  if(!loc) throw new AppError("ইউটিউব আপলোড লিংক পাওয়া যায়নি।");
+  return loc;
+}
+async function ytQuery(url, tok, size){
+  const x = await xhr("PUT", url, {"Authorization":"Bearer " + tok, "Content-Range":"bytes */" + size}, undefined);
+  if(x.status === 200 || x.status === 201) return {done: JSON.parse(x.responseText)};
+  if(x.status === 308){ const r = x.getResponseHeader("Range"); const m = r && r.match(/-(\d+)$/); return {offset: m ? +m[1] + 1 : 0}; }
+  if(x.status === 404 || x.status === 410) throw new AppError("আপলোড সেশন শেষ হয়ে গেছে, আবার শুরু করো।", {expired:true});
+  throw apiErr(x.status, x.responseText);
+}
+async function ytUpload(state, onProg){
+  const {file, mime} = state;
+  for(let attempt = 0; attempt < 8; attempt++){
+    const tok = await getTokenQuiet();
+    try{
+      const off = state.offset || 0;
+      const body = off ? file.slice(off) : file;
+      const h = {"Authorization":"Bearer " + tok, "Content-Type": mime};
+      if(off) h["Content-Range"] = "bytes " + off + "-" + (file.size - 1) + "/" + file.size;
+      const x = await xhr("PUT", state.url, h, body, (l) => onProg(off + l, file.size));
+      if(x.status === 200 || x.status === 201) return JSON.parse(x.responseText);
+      if(x.status === 401) throw new AppError("auth", {status:401});
+      if(x.status === 308 || x.status >= 500){ log("আপলোড থেমে গেছে (" + x.status + "), যেখানে থেমেছে সেখান থেকে আবার...", "w"); }
+      else throw apiErr(x.status, x.responseText);
+    }catch(e){
+      if(e.status === 401) throw e;
+      if(!e.network && !(e.status >= 500) && e.status !== 308 && e.status !== undefined) throw e;
+      log("নেটওয়ার্ক বিঘ্ন, " + (attempt+1) + " নম্বর বার আবার চেষ্টা...", "w");
+    }
+    await sleep(Math.min(30000, 2000 * Math.pow(2, attempt)));
+    try{
+      const q = await ytQuery(state.url, await getTokenQuiet(), file.size);
+      if(q.done) return q.done;
+      state.offset = q.offset; log("আবার শুরু হবে " + fmtSize(q.offset) + " থেকে");
+    }catch(e){ if(e.expired || e.status === 401) throw e; }
+  }
+  throw new AppError("বারবার চেষ্টা করেও আপলোড শেষ হয়নি। ইন্টারনেট চেক করে 'আবার চেষ্টা' চাপো।", {network:true});
+}
+function getTokenQuiet(){
+  if(TOKEN.v && Date.now() < TOKEN.exp - 60000) return Promise.resolve(TOKEN.v);
+  return Promise.reject(new AppError("auth", {status:401}));
+}
+async function ytSetThumb(vid, blob){
+  const tok = await getTokenQuiet();
+  await fetchJSON("https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=" + encodeURIComponent(vid), {method:"POST", headers:{"Authorization":"Bearer " + tok, "Content-Type":"image/jpeg"}, body: blob}, 3);
+}
+async function ytCaption(vid, srt, lang){
+  const tok = await getTokenQuiet();
+  const names = {bn:"বাংলা", en:"English", hi:"हिन्दी", ur:"اردو", ar:"العربية"};
+  const bd = "ytauto" + Math.random().toString(36).slice(2);
+  const meta = JSON.stringify({snippet:{videoId: vid, language: lang, name: names[lang] || lang, isDraft: false}});
+  const body = new Blob(["--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + bd + "\r\nContent-Type: application/octet-stream\r\n\r\n", srt, "\r\n--" + bd + "--\r\n"]);
+  let last;
+  for(let i = 0; i < 4; i++){
+    try{
+      await fetchJSON("https://www.googleapis.com/upload/youtube/v3/captions?uploadType=multipart&part=snippet", {method:"POST", headers:{"Authorization":"Bearer " + tok, "Content-Type":"multipart/related; boundary=" + bd}, body}, 2);
+      return;
+    }catch(e){ last = e; if(e.status && e.status < 500 && !/videoNotFound|processing/i.test(e.reason + e.apiMessage)) break; await sleep(10000); }
+  }
+  throw last;
+}
+
+/* ================= UI: steps ================= */
+const STEP_DEF = [
+  ["read","ভিডিও পড়া হচ্ছে"],["frames","থাম্বনেলের জন্য ভালো ফ্রেম খোঁজা"],["ai","AI ভিডিওটা দেখছে"],
+  ["meta","টাইটেল, ডেসক্রিপশন, হ্যাশট্যাগ, ট্যাগ লেখা"],["caps","ক্যাপশন (সাবটাইটেল) বানানো"],["thumb","থাম্বনেল বানানো"],
+  ["signin","ইউটিউবে সাইন-ইন"],["yt","ইউটিউবে ভিডিও আপলোড"],["ytthumb","থাম্বনেল বসানো"],["ytcaps","ক্যাপশন বসানো"]
+];
+function initSteps(){ $("#steps").innerHTML = STEP_DEF.map(([id, t]) => '<li id="st-' + id + '"><span class="dot"></span><div>' + t + '<small></small></div></li>').join(""); setBar(0, ""); $("#runMsg").innerHTML = ""; $("#log").innerHTML = ""; }
+function step(id, state, note){ const li = $("#st-" + id); if(!li) return; li.className = state || ""; if(note !== undefined) li.querySelector("small").textContent = note; }
+function setBar(p, t){ $("#bar").style.width = Math.max(0, Math.min(100, p)) + "%"; $("#barTxt").textContent = t || ""; }
+function showMsg(where, kind, html){ $(where).innerHTML = '<div class="msg ' + kind + '">' + html + '</div>'; }
+
+/* ================= review UI ================= */
+let META = null, BUSY = false, UPSTATE = null;
+function counters(){
+  const t = $("#mTitle").value, d = $("#mDesc").value, tags = $("#mTags").value.split(",").map(s => s.trim()).filter(Boolean);
+  const tl = chars(t).length, db = byteLen(d), tc = tagsCost(tags);
+  $("#cTitle").textContent = tl + "/100"; $("#cTitle").classList.toggle("bad", tl > 100 || tl === 0);
+  $("#cDesc").textContent = db + "/5000 বাইট"; $("#cDesc").classList.toggle("bad", db > 5000);
+  $("#cTags").textContent = tc + "/500"; $("#cTags").classList.toggle("bad", tc > 500);
+  const cues = parseSRT($("#mCaps").value); $("#cCaps").textContent = cues.length + " লাইন";
+}
+["mTitle","mDesc","mTags","mCaps"].forEach(id => document.getElementById(id).addEventListener("input", counters));
+function fillReview(){
+  $("#mTitle").value = META.title; $("#mDesc").value = META.description; $("#mTags").value = META.tags.join(", ");
+  $("#mCaps").value = META.srt || ""; $("#mPrivacy").value = S.privacy; $("#thText").value = TH.text; counters();
+}
+$("#frameBtn").onclick = () => { if(VID.frames.length){ TH.custom = null; TH.frameIdx = (TH.frameIdx + 1) % VID.frames.length; drawThumb(); } };
+$("#styleBtn").onclick = () => { TH.style = (TH.style + 1) % STYLES; drawThumb(); };
+$("#thApply").onclick = () => { TH.text = $("#thText").value.trim(); TH.hl = ""; drawThumb(); };
+$("#bgImg").onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const img = new Image(); img.onload = () => { TH.custom = img; drawThumb(); }; img.onerror = () => alert("ছবিটা খোলা যায়নি।"); img.src = URL.createObjectURL(f);
+};
+
+/* ================= main pipeline ================= */
+function updateGo(){ $("#goBtn").disabled = BUSY || !VID.file || !settingsOk(); }
+$("#file").addEventListener("change", e => {
+  const f = e.target.files[0]; if(!f) return;
+  if(VID.url) try{ URL.revokeObjectURL(VID.url); }catch(x){}
+  VID = {file: f, url: URL.createObjectURL(f), dur: 0, w: 0, h: 0, frames: []};
+  $("#fileInfo").textContent = f.name + " • " + fmtSize(f.size);
+  const pv = $("#pv"); pv.src = VID.url; pv.classList.remove("hidden");
+  $("#reviewCard").classList.add("hidden"); $("#doneCard").classList.add("hidden");
+  if(f.size > 2*1073741824) $("#fileInfo").textContent += " (২ GB-এর বেশি: AI শুধু অডিও/ফ্রেম দেখে লিখবে)";
+  updateGo();
+});
+
+async function runPipeline(){
+  if(BUSY) return; readSettingsSilently();
+  if(!settingsOk()){ alert("আগে সেটিংসে API Key আর Client ID দাও।"); return; }
+  const fullAuto = $("#fullAuto").checked;
+  BUSY = true; updateGo(); META = null; UPSTATE = null;
+  $("#progCard").classList.remove("hidden"); $("#reviewCard").classList.add("hidden"); $("#doneCard").classList.add("hidden");
+  initSteps(); $("#progCard").scrollIntoView({behavior:"smooth"});
+  const file = VID.file, mime = guessMime(file);
+  try{
+    // sign-in first in full-auto mode (needs the tap gesture)
+    if(fullAuto){
+      step("signin", "run", "Google উইন্ডোতে অ্যাকাউন্ট বেছে Allow দাও");
+      await waitGis(); await getToken(); step("signin", "ok", "");
+    }
+    // 1 read
+    step("read", "run");
+    const v = await loadMeta(VID.url);
+    if(v){ VID.dur = isFinite(v.duration) ? v.duration : 0; VID.w = v.videoWidth; VID.h = v.videoHeight; }
+    step("read", v ? "ok" : "warn", v ? fmtDur(VID.dur) + " • " + VID.w + "×" + VID.h + " • " + fmtSize(file.size) : "ফোন ভিডিওটা প্রিভিউ করতে পারছে না, তবু চেষ্টা চলবে");
+    const isShort = VID.h > VID.w && VID.dur > 0 && VID.dur <= 180;
+    // 2 frames
+    step("frames", "run");
+    VID.frames = v ? await grabFrames(v, 8) : [];
+    step("frames", VID.frames.length ? "ok" : "warn", VID.frames.length ? VID.frames.length + "টা ফ্রেম" : "ফ্রেম পাওয়া যায়নি, রঙিন ব্যাকগ্রাউন্ড ব্যবহার হবে");
+    // 3 AI sees video
+    step("ai", "run", "মডেল বাছাই");
+    await pickModel();
+    let fileRef = null, transcriptAudio = null;
+    if(file.size <= 2*1073741824){
+      try{
+        step("ai", "run", "ভিডিও পাঠানো হচ্ছে");
+        let up = await gemUpload(file, mime, (l, t) => setBar(l/t*100, "AI-তে পাঠানো: " + Math.round(l/t*100) + "%"));
+        setBar(100, "AI ভিডিও প্রসেস করছে..."); step("ai", "run", "AI প্রসেস করছে");
+        fileRef = await gemWaitActive(up);
+      }catch(e){ log("ভিডিও আপলোড পথে সমস্যা: " + e.message, "w"); fileRef = null; }
+    }
+    if(!fileRef){
+      step("ai", "run", "বিকল্প পদ্ধতি: শুধু অডিও বের করা হচ্ছে");
+      try{ transcriptAudio = await decodeAudio16k(file); }
+      catch(e){ log("অডিও বের করা যায়নি: " + e.message, "w"); }
+      if(!transcriptAudio && !VID.frames.length) throw new AppError("AI ভিডিওটা পড়তে পারছে না। ভিডিওটা MP4 ফরম্যাটে দিয়ে আবার চেষ্টা করো।");
+    }
+    step("ai", fileRef ? "ok" : "warn", fileRef ? "" : "পুরো ভিডিও না দেখে অডিও/ছবি দেখে লিখবে");
+    setBar(0, "");
+
+    // 5 captions first (transcript helps metadata)
+    let srt = "", transcriptText = "";
+    if(S.caps){
+      step("caps", "run");
+      try{
+        const cues = await makeCaptions(fileRef, transcriptAudio);
+        srt = buildSRT(cues); transcriptText = cues.map(c => "[" + fmtDur(c.s) + "] " + c.text.replace(/\n/g, " ")).join("\n");
+        step("caps", cues.length ? "ok" : "warn", cues.length ? cues.length + " লাইন" : "ভিডিওতে কথা পাওয়া যায়নি");
+      }catch(e){ log("ক্যাপশন সমস্যা: " + e.message, "e"); step("caps", "warn", "ক্যাপশন বানানো যায়নি, বাকি কাজ চলবে"); }
+    } else step("caps", "skip", "সেটিংসে বন্ধ");
+
+    // 4 metadata
+    step("meta", "run");
+    const m = await makeMeta(fileRef, transcriptText, isShort);
+    META = Object.assign(m, {srt});
+    step("meta", "ok", META.tags.length + "টা ট্যাগ • " + META.hashtags.length + "টা হ্যাশট্যাগ");
+
+    // 6 thumbnail
+    step("thumb", "run");
+    await ensureFont();
+    TH.text = m.thumbText; TH.hl = m.thumbHL; TH.custom = null; TH.style = 0;
+    TH.frameIdx = Math.min(Math.max(0, m.bestFrame|0), Math.max(0, VID.frames.length - 1));
+    drawThumb(); step("thumb", "ok", isShort ? "Shorts-এ ইউটিউব নিজে থাম্বনেল বাছতে পারে" : "");
+
+    fillReview();
+    if(fullAuto){ await doUpload(true); }
+    else {
+      $("#reviewCard").classList.remove("hidden");
+      showMsg("#runMsg", "ok", "সব তৈরি! নিচে দেখে নাও, চাইলে বদলাও, তারপর <b>আপলোড</b> চাপো।");
+      setTimeout(() => $("#reviewCard").scrollIntoView({behavior:"smooth"}), 300);
+    }
+  }catch(e){
+    log("থেমে গেছে: " + (e.apiMessage || e.message), "e");
+    const cur = document.querySelector("#steps li.run"); if(cur) cur.className = "err";
+    showMsg("#runMsg", "err", esc(friendly(e)) + '<div style="margin-top:8px"><button class="sm" onclick="runPipeline()">🔁 আবার চেষ্টা</button></div>');
+  }finally{ BUSY = false; updateGo(); }
+}
+window.runPipeline = runPipeline;
+function friendly(e){
+  const r = (e.reason || "") + " " + (e.apiMessage || "") + " " + (e.message || "");
+  if(/API_KEY_INVALID|API key not valid/i.test(r)) return "Gemini API Key ভুল। সেটিংসে ঠিক Key বসাও।";
+  if(/RESOURCE_EXHAUSTED|quota/i.test(r) && /generativelanguage|gemini|RESOURCE/i.test(r)) return "Gemini-র ফ্রি সীমা আপাতত শেষ। কিছুক্ষণ পর আবার চেষ্টা করো।";
+  if(/PERMISSION_DENIED/i.test(r) && !e.yt) return "Gemini API ব্যবহারের অনুমতি নেই। নতুন API Key বানিয়ে দেখো।";
+  if(e.yt || e.status === 401) return ytErrText(e);
+  return e.message || "অজানা সমস্যা";
+}
+
+async function makeCaptions(fileRef, audio){
+  const lang = S.capLang, ln = {bn:"Bengali (Bangla script)", en:"English", hi:"Hindi (Devanagari)", ur:"Urdu", ar:"Arabic"}[lang] || lang;
+  const rules = "Transcribe ALL spoken words exactly as spoken, in " + ln + ". Output ONLY valid SRT subtitle text, nothing else (no markdown, no notes). " +
+    "Rules: each cue 1-6 seconds, max 2 lines, max 42 characters per line; timestamps in HH:MM:SS,mmm format; timestamps must match when the words are actually spoken; do not translate; do not invent words; skip music/silence. If there is no speech at all, output exactly NO_SPEECH.";
+  const segs = [];
+  if(fileRef){
+    const D = VID.dur || 0, SEG = 600;
+    if(D > 900){ for(let s = 0; s < D; s += SEG) segs.push({s, e: Math.min(D, s + SEG)}); }
+    else segs.push({s: 0, e: D});
+    let all = [];
+    for(let i = 0; i < segs.length; i++){
+      const g = segs[i];
+      step("caps", "run", segs.length > 1 ? "অংশ " + (i+1) + "/" + segs.length : "");
+      const part = {fileData:{mimeType: fileRef.mimeType || "video/mp4", fileUri: fileRef.uri}};
+      let prompt = rules;
+      if(segs.length > 1){
+        part.videoMetadata = {startOffset: Math.floor(g.s) + "s", endOffset: Math.ceil(g.e) + "s"};
+        prompt += " This is the clip from " + fmtDur(g.s) + " to " + fmtDur(g.e) + " of the full video. Use timestamps measured from the START OF THE FULL VIDEO.";
+      }
+      const {text} = await gemGen([part, {text: prompt}], {temp: 0.1, max: 32768});
+      if(/^\s*NO_SPEECH\s*$/.test(text)) continue;
+      let cues = parseSRT(text);
+      if(g.s > 0 && cues.length){
+        const mx = Math.max.apply(null, cues.map(c => c.e));
+        if(mx <= (g.e - g.s) + 5 && cues[0].s < g.s - 5) cues = cues.map(c => ({s: c.s + g.s, e: c.e + g.s, text: c.text}));
+      }
+      all = all.concat(cues);
+    }
+    return cleanCues(all, VID.dur);
+  }
+  if(audio){
+    const RATE = 16000, CH = RATE * 300; let all = [];
+    const n = Math.ceil(audio.length / CH);
+    for(let i = 0; i < n; i++){
+      step("caps", "run", n > 1 ? "অংশ " + (i+1) + "/" + n : "");
+      const b64 = await blobToB64(wavBlob(audio.subarray(i*CH, Math.min(audio.length, (i+1)*CH)), RATE));
+      const {text} = await gemGen([{inlineData:{mimeType:"audio/wav", data: b64}}, {text: rules + " Timestamps relative to the start of this audio clip."}], {temp: 0.1, max: 32768});
+      if(/^\s*NO_SPEECH\s*$/.test(text)) continue;
+      all = all.concat(parseSRT(text).map(c => ({s: c.s + i*300, e: c.e + i*300, text: c.text})));
+    }
+    return cleanCues(all, VID.dur || audio.length / RATE);
+  }
+  return [];
+}
+
+async function makeMeta(fileRef, transcript, isShort){
+  const L = {bn:"Bengali (Bangla script)", en:"English", "bn+en":"Bengali (Bangla script) mixed with common English keywords", hi:"Hindi"}[S.lang] || "Bengali";
+  const cats = "1 Film & Animation, 2 Autos, 10 Music, 15 Pets & Animals, 17 Sports, 19 Travel, 20 Gaming, 22 People & Blogs, 23 Comedy, 24 Entertainment, 25 News & Politics, 26 Howto & Style, 27 Education, 28 Science & Technology, 29 Nonprofits";
+  const nFrames = VID.frames.length;
+  const prompt = [
+    "You are a top YouTube SEO strategist and packaging expert. Study this video" + (fileRef ? "" : " (via the transcript and still frames)") + " and create upload metadata that maximises click-through and search ranking while staying TRUTHFUL to the content (no misleading clickbait).",
+    "Write title, description, thumbnail text in: " + L + ".",
+    S.niche ? "Channel instructions from the creator: " + S.niche : "",
+    $("#hintTxt").value.trim() ? "Creator's note about this video: " + $("#hintTxt").value.trim() : "",
+    "Video length: " + (VID.dur ? fmtDur(VID.dur) : "unknown") + (isShort ? " (vertical YouTube Short)" : "") + ".",
+    transcript ? "Transcript with timestamps:\n" + transcript.slice(0, 30000) : "",
+    "Return JSON with these fields:",
+    "title: 45-80 characters, strongest keyword near the start, curiosity or benefit, at most one emoji, no hashtags, never use < or >.",
+    "description: first 2 lines are a strong hook containing main keywords; then a 3-6 sentence summary; then key points as short lines with emoji bullets; " + (VID.dur > 240 && !isShort ? "then chapters: first line exactly '0:00 ...' then at least 3 more timestamps (m:ss) that really match the video, each ≥ 10 seconds apart; " : "") + "then a short call to like/subscribe. Max 2500 characters. Do NOT include hashtags or links in description. Never use < or >.",
+    "tags: 15-25 search tags people actually type, mixing " + (S.lang === "en" ? "English" : "the video language and English") + " spellings, each under 30 characters, no # symbol.",
+    "hashtags: 3-5 hashtags (without spaces) most relevant to the video" + (isShort ? ", include Shorts" : "") + ".",
+    "thumbnail_text: 2-5 punchy words (max 28 characters) for the thumbnail, different from the title, in " + L + ".",
+    "thumbnail_highlight: one word from thumbnail_text to highlight in color.",
+    "best_frame: " + (nFrames ? "index (0 to " + (nFrames-1) + ") of the most eye-catching attached frame (clear face/emotion/subject, sharp, bright)." : "0"),
+    "category_id: best matching id from: " + cats + "."
+  ].filter(Boolean).join("\n");
+  const parts = [];
+  if(fileRef) parts.push({fileData:{mimeType: fileRef.mimeType || "video/mp4", fileUri: fileRef.uri}});
+  VID.frames.forEach((f, i) => { parts.push({text: "Frame " + i + " at " + fmtDur(f.t) + ":"}); parts.push({inlineData:{mimeType:"image/jpeg", data: smallJpegB64(f.canvas)}}); });
+  parts.push({text: prompt});
+  const schema = {type:"OBJECT", properties:{
+    title:{type:"STRING"}, description:{type:"STRING"}, tags:{type:"ARRAY", items:{type:"STRING"}}, hashtags:{type:"ARRAY", items:{type:"STRING"}},
+    thumbnail_text:{type:"STRING"}, thumbnail_highlight:{type:"STRING"}, best_frame:{type:"INTEGER"}, category_id:{type:"STRING"}
+  }, required:["title","description","tags","hashtags","thumbnail_text","best_frame","category_id"]};
+  let j = null, lastErr;
+  for(let i = 0; i < 2 && !j; i++){
+    try{ const {text} = await gemGen(parts, {json: true, schema, temp: 0.8, max: 8192}); j = parseJSONLoose(text); }
+    catch(e){ lastErr = e; if(e.status && e.status !== 400) throw e; log("মেটাডেটা আবার চেষ্টা: " + e.message, "w"); }
+  }
+  if(!j) throw lastErr || new AppError("AI মেটাডেটা দেয়নি");
+  const fallbackTitle = file_base(VID.file.name);
+  let hashtags = (Array.isArray(j.hashtags) ? j.hashtags : String(j.hashtags||"").split(/[\s,]+/)).map(cleanHashtag).filter(Boolean);
+  if(isShort && !hashtags.some(h => h.toLowerCase() === "#shorts")) hashtags.unshift("#Shorts");
+  hashtags = Array.from(new Set(hashtags)).slice(0, 6);
+  const tags = cleanTags(Array.isArray(j.tags) ? j.tags : String(j.tags||"").split(","));
+  const title = cleanTitle(j.title, fallbackTitle);
+  let thumbText = String(j.thumbnail_text || "").replace(/[<>#]/g, "").trim();
+  if(chars(thumbText).length > 40) thumbText = chars(thumbText).slice(0, 40).join("");
+  if(!thumbText) thumbText = chars(title).slice(0, 28).join("");
+  let cat = S.cat !== "auto" ? S.cat : String(j.category_id || "22").match(/\d+/);
+  cat = Array.isArray(cat) ? cat[0] : cat;
+  if(!["1","2","10","15","17","19","20","22","23","24","25","26","27","28","29"].includes(String(cat))) cat = "22";
+  return {title, description: cleanDesc(j.description, hashtags, S.footer), tags, hashtags, thumbText, thumbHL: String(j.thumbnail_highlight||"").trim(), bestFrame: +j.best_frame || 0, categoryId: String(cat)};
+}
+function file_base(n){ return String(n||"").replace(/\.[^.]+$/, "").replace(/[_\-]+/g, " ").trim(); }
+
+async function doUpload(auto){
+  if(!VID.file || !META) return;
+  // read edited values
+  const title = cleanTitle($("#mTitle").value, META.title);
+  const description = $("#mDesc").value.replace(/[<>]/g, "");
+  const descFinal = byteLen(description) > 5000 ? trimBytes(description, 4990) : description;
+  const tags = cleanTags($("#mTags").value.split(","));
+  const cues = cleanCues(parseSRT($("#mCaps").value), VID.dur);
+  const privacy = $("#mPrivacy").value || S.privacy;
+  const schedEl = $("#sSched").value;
+  const file = VID.file, mime = guessMime(file);
+  const status = {privacyStatus: privacy, selfDeclaredMadeForKids: !!S.kids, embeddable: true, license: "youtube"};
+  if(schedEl){
+    const d = new Date(schedEl);
+    if(!isNaN(d) && d.getTime() > Date.now() + 15*60000){ status.privacyStatus = "private"; status.publishAt = d.toISOString(); }
+    else log("পাবলিশের সময় অতীতে/খুব কাছে, তাই বাদ দেওয়া হলো", "w");
+  }
+  if(S.synth) status.containsSyntheticMedia = true;
+  const lang = S.lang === "bn+en" ? "bn" : S.lang;
+  const meta = {snippet:{title, description: descFinal, tags, categoryId: META.categoryId, defaultLanguage: lang, defaultAudioLanguage: S.capLang}, status};
+
+  BUSY = true; updateGo(); $("#upBtn").disabled = true;
+  $("#progCard").classList.remove("hidden"); $("#runMsg").innerHTML = "";
+  try{
+    if(!TOKEN.v || Date.now() > TOKEN.exp - 120000){ step("signin", "run", "Google উইন্ডোতে অ্যাকাউন্ট বেছে Allow দাও"); await waitGis(); await getToken(); }
+    step("signin", "ok", "");
+    const thumb = await thumbBlob();
+    if(!UPSTATE || UPSTATE.file !== file || UPSTATE.done){
+      step("yt", "run", "শুরু হচ্ছে");
+      const url = await ytInit(TOKEN.v, meta, file, mime);
+      UPSTATE = {url, file, mime, offset: 0, thumb, srt: cues.length ? buildSRT(cues) : "", title};
+    } else { UPSTATE.thumb = thumb; UPSTATE.srt = cues.length ? buildSRT(cues) : ""; }
+    await finishUpload();
+  }catch(e){ handleUpErr(e); }
+  finally{ BUSY = false; updateGo(); $("#upBtn").disabled = false; }
+}
+async function finishUpload(){
+  const st = UPSTATE; const t0 = Date.now();
+  step("yt", "run", "");
+  if(!st.video){
+    st.video = await ytUpload(st, (l, t) => {
+      const p = l/t*100, el = (Date.now() - t0)/1000, sp = el > 2 ? l/el : 0;
+      setBar(p, "ইউটিউবে আপলোড: " + p.toFixed(1) + "% (" + fmtSize(l) + " / " + fmtSize(t) + ")" + (sp ? " • বাকি ~" + fmtDur((t-l)/sp) : ""));
+    });
+  }
+  const vid = st.video.id;
+  step("yt", "ok", "ভিডিও আইডি: " + vid); setBar(100, "আপলোড শেষ");
+  let notes = [];
+  if(!st.thumbDone){
+    step("ytthumb", "run");
+    try{ if(!st.thumb) throw new AppError("থাম্বনেল ছবি বানানো যায়নি"); await ytSetThumb(vid, st.thumb); st.thumbDone = true; step("ytthumb", "ok", ""); }
+    catch(e){
+      st.thumbDone = true; const r = (e.reason||"") + (e.apiMessage||"");
+      const why = /forbidden|permission|verif/i.test(r) || e.status === 403 ? "চ্যানেল ভেরিফাই করা নেই (youtube.com/verify)" : ytErrText(e);
+      step("ytthumb", "warn", why); notes.push("থাম্বনেল বসেনি: " + why + "। থাম্বনেলটা ফোনে সেভ করে Studio থেকে বসাতে পারো।");
+    }
+  }
+  if(!st.capsDone){
+    if(st.srt){
+      step("ytcaps", "run");
+      try{ await ytCaption(vid, st.srt, S.capLang); step("ytcaps", "ok", ""); }
+      catch(e){ step("ytcaps", "warn", ytErrText(e)); notes.push("ক্যাপশন বসেনি: " + ytErrText(e) + "। SRT ফাইলটা ডাউনলোড করে Studio থেকে দিতে পারো।"); }
+    } else step("ytcaps", "skip", "ক্যাপশন নেই");
+    st.capsDone = true;
+  }
+  st.done = true;
+  const link = "https://youtu.be/" + vid, studio = "https://studio.youtube.com/video/" + vid + "/edit";
+  const hist = LS.get("yt_auto_hist", []); hist.unshift({t: Date.now(), title: st.title, id: vid}); LS.set("yt_auto_hist", hist.slice(0, 100));
+  const dc = $("#doneCard");
+  dc.innerHTML = '<h2>✅ আপলোড সম্পন্ন!</h2><div class="msg ok"><b>' + esc(st.title) + '</b><br><a style="color:#9fd" href="' + link + '" target="_blank" rel="noopener">' + link + '</a></div>' +
+    (st.video.status && st.video.status.privacyStatus === "private" && $("#mPrivacy").value !== "private" ? '<div class="msg info">Google-এর নিয়মে ভিডিওটা আপাতত প্রাইভেট। YouTube Studio-তে গিয়ে Public করে দাও।</div>' : "") +
+    notes.map(n => '<div class="msg info">' + esc(n) + '</div>').join("") +
+    '<div class="row"><a href="' + studio + '" target="_blank" rel="noopener"><button class="sec" style="width:100%">YouTube Studio-তে খোলো</button></a></div>' +
+    '<div class="row" style="margin-top:8px"><button class="sm" id="dlThumb">⬇ থাম্বনেল সেভ</button><button class="sm" id="dlSrt">⬇ ক্যাপশন (SRT) সেভ</button></div>' +
+    '<div style="margin-top:10px"><button class="pri" id="newBtn">➕ নতুন ভিডিও</button></div>';
+  dc.classList.remove("hidden"); $("#reviewCard").classList.add("hidden");
+  $("#dlThumb").onclick = () => { if(st.thumb) dl(st.thumb, "thumbnail_" + vid + ".jpg"); };
+  $("#dlSrt").onclick = () => dl(new Blob([st.srt || ""], {type:"text/plain"}), "captions_" + vid + ".srt");
+  $("#newBtn").onclick = () => { $("#file").value = ""; $("#pv").classList.add("hidden"); $("#fileInfo").textContent = "ফোনের গ্যালারি থেকে ভিডিও দাও"; VID = {file:null, url:"", dur:0, w:0, h:0, frames:[]}; $("#hintTxt").value = ""; $("#sSched").value = ""; dc.classList.add("hidden"); $("#progCard").classList.add("hidden"); window.scrollTo(0,0); updateGo(); };
+  setTimeout(() => dc.scrollIntoView({behavior:"smooth"}), 200);
+}
+function dl(blob, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+function handleUpErr(e){
+  e.yt = true; log("আপলোড সমস্যা: " + (e.apiMessage || e.message), "e");
+  const cur = document.querySelector("#steps li.run"); if(cur) cur.className = "err";
+  if(e.expired) UPSTATE = null;
+  const resumable = UPSTATE && !UPSTATE.done;
+  const label = e.status === 401 ? "🔑 আবার সাইন-ইন করে চালিয়ে যাও" : "🔁 আবার চেষ্টা";
+  showMsg("#runMsg", "err", esc(ytErrText(e)) + '<div style="margin-top:8px"><button class="sm" id="resumeBtn">' + label + '</button></div>');
+  $("#resumeBtn").onclick = async () => {
+    if(BUSY) return; BUSY = true; $("#runMsg").innerHTML = "";
+    try{
+      if(e.status === 401) TOKEN = {v:"", exp:0};
+      step("signin", "run"); await waitGis(); await getToken(); step("signin", "ok", "");
+      if(resumable) await finishUpload(); else { BUSY = false; await doUpload(false); return; }
+    }catch(err){ handleUpErr(err); }
+    finally{ BUSY = false; updateGo(); }
+  };
+}
+
+$("#goBtn").onclick = runPipeline;
+$("#upBtn").onclick = () => doUpload(false);
+
+/* ================= settings buttons ================= */
+function readSettingsSilently(){ readSettings(); }
+$("#saveBtn").onclick = () => {
+  readSettings(); MODEL = "";
+  const ok = LS.set("yt_auto_settings", S);
+  showMsg("#saveMsg", ok ? "ok" : "err", ok ? "সেভ হয়েছে ✓" : "সেভ করা যায়নি (ব্রাউজারের প্রাইভেট মোড বন্ধ করো)");
+  if(S.key && !/^AIza|^AQ\./.test(S.key)) showMsg("#saveMsg", "info", "সেভ হয়েছে, তবে Key টা সাধারণত AIza দিয়ে শুরু হয় — ঠিক আছে কিনা দেখে নাও।");
+  if(S.cid && !/\.apps\.googleusercontent\.com$/.test(S.cid)) showMsg("#saveMsg", "err", "Client ID ভুল মনে হচ্ছে — এটা .apps.googleusercontent.com দিয়ে শেষ হবে।");
+  refreshWarn();
+};
+$("#testBtn").onclick = async () => {
+  readSettings(); MODEL = ""; showMsg("#testMsg", "info", "চেক করা হচ্ছে...");
+  try{
+    const m = await pickModel(true);
+    const {text} = await gemGen([{text: "Reply with exactly: OK"}], {temp: 0, max: 64});
+    showMsg("#testMsg", "ok", "Gemini Key ঠিক আছে ✓ (মডেল: " + esc(m) + ")" + (/OK/i.test(text) ? "" : ""));
+  }catch(e){ showMsg("#testMsg", "err", esc(friendly(e))); }
+};
+function renderHist(){
+  const h = LS.get("yt_auto_hist", []);
+  $("#histList").innerHTML = h.length ? h.map(x => '<div>' + esc(new Date(x.t).toLocaleString()) + '<br><a href="https://youtu.be/' + esc(x.id) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a></div>').join("") : "এখনো কিছু আপলোড হয়নি।";
+}
+
+/* ================= init ================= */
+$("#originTxt").textContent = location.origin;
+fillSettings(); refreshWarn();
+if(!settingsOk()){ /* first run: open guide */ }
+</script>
+</body>
+</html>
