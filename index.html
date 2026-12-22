@@ -386,6 +386,10 @@ async function gemGen(parts, opt){
   const c = (json.candidates || [])[0];
   if(!c){ const br = json.promptFeedback && json.promptFeedback.blockReason; throw new AppError("AI উত্তর দেয়নি" + (br ? " (" + br + ")" : "")); }
   const text = ((c.content && c.content.parts) || []).filter(p => typeof p.text === "string" && !p.thought).map(p => p.text).join("");
+  if(!text.trim() && c.finishReason === "MAX_TOKENS" && (opt.max || 8192) < 65536){
+    log("AI-এর জায়গা কম পড়েছে, বেশি জায়গা দিয়ে আবার চেষ্টা", "w");
+    return gemGen(parts, Object.assign({}, opt, {max: Math.min(65536, (opt.max || 8192) * 4)}));
+  }
   if(!text.trim()) throw new AppError("AI খালি উত্তর দিয়েছে (" + (c.finishReason || "?") + ")");
   return {text, finish: c.finishReason};
 }
@@ -905,7 +909,7 @@ async function makeCaptions(fileRef, audio){
         part.videoMetadata = {startOffset: Math.floor(g.s) + "s", endOffset: Math.ceil(g.e) + "s"};
         prompt += " This is the clip from " + fmtDur(g.s) + " to " + fmtDur(g.e) + " of the full video. Use timestamps measured from the START OF THE FULL VIDEO.";
       }
-      const {text} = await gemGen([part, {text: prompt}], {temp: 0.1, max: 32768});
+      const {text} = await gemGen([part, {text: prompt}], {temp: 0.1, max: 65536});
       if(/^\s*NO_SPEECH\s*$/.test(text)) continue;
       let cues = parseSRT(text);
       if(g.s > 0 && cues.length){
@@ -922,7 +926,7 @@ async function makeCaptions(fileRef, audio){
     for(let i = 0; i < n; i++){
       step("caps", "run", n > 1 ? "অংশ " + (i+1) + "/" + n : "");
       const b64 = await blobToB64(wavBlob(audio.subarray(i*CH, Math.min(audio.length, (i+1)*CH)), RATE));
-      const {text} = await gemGen([{inlineData:{mimeType:"audio/wav", data: b64}}, {text: rules + " Timestamps relative to the start of this audio clip."}], {temp: 0.1, max: 32768});
+      const {text} = await gemGen([{inlineData:{mimeType:"audio/wav", data: b64}}, {text: rules + " Timestamps relative to the start of this audio clip."}], {temp: 0.1, max: 65536});
       if(/^\s*NO_SPEECH\s*$/.test(text)) continue;
       all = all.concat(parseSRT(text).map(c => ({s: c.s + i*300, e: c.e + i*300, text: c.text})));
     }
@@ -962,7 +966,7 @@ async function makeMeta(fileRef, transcript, isShort){
   }, required:["title","description","tags","hashtags","thumbnail_text","best_frame","category_id"]};
   let j = null, lastErr;
   for(let i = 0; i < 2 && !j; i++){
-    try{ const {text} = await gemGen(parts, {json: true, schema, temp: 0.8, max: 8192}); j = parseJSONLoose(text); }
+    try{ const {text} = await gemGen(parts, {json: true, schema, temp: 0.8, max: 32768}); j = parseJSONLoose(text); }
     catch(e){ lastErr = e; if(e.status && e.status !== 400) throw e; log("মেটাডেটা আবার চেষ্টা: " + e.message, "w"); }
   }
   if(!j) throw lastErr || new AppError("AI মেটাডেটা দেয়নি");
@@ -1099,7 +1103,7 @@ $("#testBtn").onclick = async () => {
   readSettings(); MODEL = ""; showMsg("#testMsg", "info", "চেক করা হচ্ছে...");
   try{
     const m = await pickModel(true);
-    const {text} = await gemGen([{text: "Reply with exactly: OK"}], {temp: 0, max: 64});
+    const {text} = await gemGen([{text: "Reply with exactly: OK"}], {temp: 0, max: 2048});
     showMsg("#testMsg", "ok", "Gemini Key ঠিক আছে ✓ (মডেল: " + esc(m) + ")" + (/OK/i.test(text) ? "" : ""));
   }catch(e){ showMsg("#testMsg", "err", esc(friendly(e))); }
 };
